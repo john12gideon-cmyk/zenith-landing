@@ -159,6 +159,37 @@ p { margin: 0; }
 .hero-line { display: block; }
 .hero-line--accent { font-style: italic; color: transparent; -webkit-text-stroke: 1px var(--off); }
 
+/* Hero word swap: masked vertical slide, Zenith <-> Store.
+   Words inherit the accent line's font, italic and outline. The hidden
+   sizer keeps "Zenith" in flow, so the box never resizes; JS also pins
+   min-width to that measured width. Padding gives the italic overhang
+   room inside the mask; the negative margins cancel it in layout. */
+.word-swap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  min-width: var(--word-swap-min, 0);
+  padding: 0 .12em .14em 0;
+  margin: 0 -.12em -.14em 0;
+}
+/* Sizer is the real, readable text; ink hidden so the animated words show.
+   Without this CSS, only the sizer renders ("the Zenith") — words are [hidden]. */
+.word-swap__sizer { display: inline-block; color: transparent; -webkit-text-stroke-color: transparent; }
+.word-swap__word[hidden] { display: block; }
+.word-swap__word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(105%);
+  transition: transform .75s cubic-bezier(0.22, 1, 0.36, 1), opacity .55s ease;
+  will-change: transform, opacity;
+}
+.word-swap__word.is-active { opacity: 1; transform: translateY(0); }
+.word-swap__word.is-leaving { opacity: 0; transform: translateY(-105%); }
+
 .hero-stage {
   position: relative; width: 100%; max-width: 520px; aspect-ratio: 1 / 1.08;
   margin-top: -6px;
@@ -491,7 +522,22 @@ svg.logo .logo-stroke { fill: none; stroke: currentColor; stroke-width: 1.6; str
 .footer-inner .brand-word { color: var(--off); }
 .footer-inner a { color: var(--off); text-decoration-color: var(--line-strong); text-underline-offset: 4px; overflow-wrap: anywhere; }
 .footer-brand { display: grid; gap: 4px; }
-.footer-contact { display: grid; gap: 6px; justify-items: start; }
+.footer-contact { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Frosted-glass contact icons with hover lift + burgundy glow */
+.footer-inner a.social-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+  color: var(--off); text-decoration: none;
+  background: var(--glass-light); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+}
+.footer-inner a.social-btn:hover, .footer-inner a.social-btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--burgundy-2);
+  background: rgba(140, 29, 53, .22);
+  box-shadow: 0 8px 22px -8px rgba(140, 29, 53, .9), 0 0 0 1px rgba(140, 29, 53, .35);
+}
+.social-btn svg { display: block; }
 .footer-legal { display: flex; flex-wrap: wrap; gap: 2px 18px; }
 .footer-legal button {
   min-height: 32px; padding: 4px 0; border: 0; background: none; cursor: pointer;
@@ -704,7 +750,12 @@ dialog.is-closing::backdrop { animation: fade-out .22s var(--ease) forwards; }
   .reveal-ready .reveal { opacity: 1; transform: none; }
   .hero-figure, .hero-glow { translate: none !important; }
   .card:hover, .card:active, .tile:hover .media-img, .piece:hover .media-img { transform: none; }
+  .footer-inner a.social-btn:hover { transform: none; }
   /* Hero: freeze the chip float, cloth drape and sheen */
   .glass-chip, .hero-cloth, .cloth-band, .cloth-band::after { animation: none !important; }
   .glass-chip { transform: none; will-change: auto; }
+  /* Hero word swap: hold "Zenith" still */
+  .word-swap__word { transition: none !important; will-change: auto; }
+  .word-swap__word[data-initial] { opacity: 1 !important; transform: none !important; }
+  .word-swap__word:not([data-initial]) { opacity: 0 !important; }
 }

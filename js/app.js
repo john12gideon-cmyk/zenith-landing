@@ -612,6 +612,54 @@
     $$('a[target="_blank"]').forEach(function (a) { a.setAttribute("rel", "noopener noreferrer"); });
   }
 
+  /* -------------------------------------------------------
+     HERO WORD SWAP — Zenith <-> Store, masked vertical slide
+     ------------------------------------------------------- */
+  function initWordSwap() {
+    var box = $("[data-word-swap]");
+    if (!box) return;
+    var sizer = box.querySelector(".word-swap__sizer");
+    var words = Array.prototype.slice.call(box.querySelectorAll(".word-swap__word"));
+    if (words.length < 2) return;
+
+    // Pin min-width to the widest word ("Zenith") so nothing around it shifts
+    function pinWidth() {
+      if (sizer) box.style.setProperty("--word-swap-min", sizer.getBoundingClientRect().width + "px");
+    }
+    pinWidth();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pinWidth);
+    window.addEventListener("resize", pinWidth, { passive: true });
+
+    if (prefersReducedMotion()) return; // CSS holds "Zenith" still
+
+    var current = 0;
+    var timer = null;
+
+    function swap() {
+      var out = words[current];
+      current = (current + 1) % words.length;
+      var next = words[current];
+      // Park the incoming word below the mask with no transition, then slide it up
+      if (next.classList.contains("is-leaving")) {
+        next.style.transition = "none";
+        next.classList.remove("is-leaving");
+        void next.offsetWidth;
+        next.style.transition = "";
+      }
+      out.classList.remove("is-active");
+      out.classList.add("is-leaving");
+      next.classList.add("is-active");
+    }
+
+    function start() { if (!timer) timer = window.setInterval(swap, 3200); }
+    function stop() { if (timer) { window.clearInterval(timer); timer = null; } }
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else start();
+    });
+    start();
+  }
+
   /* ------------------------------------------------------- */
   renderCollections();
   renderPreview();
@@ -622,6 +670,7 @@
   hardenLinks();
   initReveal();
   initScrollFx();
+  initWordSwap();
 
   // Exposed read-only for asset sourcing in DevTools: ZENITH_MEDIA.queries
   window.ZENITH_MEDIA = Object.freeze({ queries: MEDIA_SEARCH_QUERIES, webApp: WEB_APP_URL });
