@@ -1,0 +1,14 @@
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor
+.vscode/
+
+# Logs / temp
+*.log
+*.tmp
+
+# Build artifacts (APK is served from GitHub Releases, not the repo)
+*.apk
